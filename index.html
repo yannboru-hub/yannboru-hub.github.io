@@ -1,0 +1,1006 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title id="pageTitle">Conversion Route Finder</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;600;700&family=IBM+Plex+Sans:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --bg:#0A0F1A;
+    --bg-panel:#0F1826;
+    --bg-panel-2:#121D2E;
+    --bg-chip:#0C1420;
+    --line:#1E2C40;
+    --line-soft:#16212F;
+    --text:#E7ECF3;
+    --text-dim:#8FA0B8;
+    --text-faint:#54657C;
+    --accent:#F2B441;
+    --accent-2:#4FD1C5;
+    --danger:#E15C5C;
+    --radius:10px;
+  }
+  *{box-sizing:border-box;}
+  html{-webkit-text-size-adjust:100%;}
+  body{
+    margin:0;
+    background:
+      radial-gradient(1100px 500px at 15% -10%, #132038 0%, transparent 60%),
+      radial-gradient(900px 500px at 110% 10%, #0F2430 0%, transparent 55%),
+      var(--bg);
+    color:var(--text);
+    font-family:'IBM Plex Sans', sans-serif;
+    line-height:1.5;
+    min-height:100vh;
+  }
+  .page{max-width:980px;margin:0 auto;padding:56px 24px 90px;}
+
+  /* ---------- Hero ---------- */
+  .hero{margin-bottom:44px;}
+  .hero-top{display:flex;align-items:center;justify-content:space-between;gap:16px;margin-bottom:22px;flex-wrap:wrap;}
+  .logomark{display:flex;align-items:center;gap:10px;}
+  .logomark svg{display:block;}
+  .visually-hidden{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap;border:0;}
+  .lang-switch select{
+    appearance:none;
+    background:var(--bg-chip) url('data:image/svg+xml;utf8,<svg xmlns="http://www.w3.org/2000/svg" width="10" height="6"><path d="M0 0l5 6 5-6z" fill="%238FA0B8"/></svg>') no-repeat right 12px center;
+    color:var(--text-dim);
+    border:1px solid var(--line);
+    border-radius:100px;
+    padding:7px 30px 7px 14px;
+    font-family:'IBM Plex Mono', monospace;
+    font-size:12px;
+    cursor:pointer;
+  }
+  .lang-switch select:hover{border-color:var(--accent-2);color:var(--text);}
+  .lang-switch select:focus-visible{outline:2px solid var(--accent-2);outline-offset:2px;}
+  .eyebrow{
+    font-family:'IBM Plex Mono', monospace;
+    font-size:12px;
+    letter-spacing:.14em;
+    color:var(--accent-2);
+    text-transform:uppercase;
+  }
+  h1{
+    font-family:'Space Grotesk', sans-serif;
+    font-weight:700;
+    font-size:clamp(30px, 4.6vw, 46px);
+    line-height:1.08;
+    margin:0 0 14px;
+    letter-spacing:-0.01em;
+  }
+  h1 span{color:var(--accent);}
+  .lede{
+    color:var(--text-dim);
+    font-size:16px;
+    max-width:56ch;
+    margin:0;
+  }
+
+  /* ---------- Panels ---------- */
+  .panel{
+    background:var(--bg-panel);
+    border:1px solid var(--line);
+    border-radius:14px;
+    padding:26px 26px 28px;
+    margin-bottom:22px;
+  }
+  .panel-head{display:flex;align-items:baseline;justify-content:space-between;gap:16px;flex-wrap:wrap;margin-bottom:18px;}
+  .panel-title{display:flex;align-items:center;gap:10px;}
+  .step-num{
+    font-family:'IBM Plex Mono', monospace;
+    font-size:12px;
+    color:var(--bg);
+    background:var(--accent-2);
+    width:22px;height:22px;
+    border-radius:50%;
+    display:flex;align-items:center;justify-content:center;
+    flex-shrink:0;
+  }
+  h2{
+    font-family:'Space Grotesk', sans-serif;
+    font-size:18px;
+    margin:0;
+    font-weight:600;
+  }
+  .panel-sub{font-size:13px;color:var(--text-faint);}
+
+  .presets{display:flex;gap:8px;flex-wrap:wrap;}
+  .preset-btn{
+    font-family:'IBM Plex Mono', monospace;
+    font-size:11.5px;
+    color:var(--text-dim);
+    background:var(--bg-chip);
+    border:1px solid var(--line);
+    border-radius:100px;
+    padding:6px 12px;
+    cursor:pointer;
+    transition:.15s border-color, .15s color;
+  }
+  .preset-btn:hover{border-color:var(--accent-2);color:var(--text);}
+
+  /* ---------- Software chips ---------- */
+  .sw-groups{display:grid;grid-template-columns:1fr 1fr;gap:26px;margin-top:20px;}
+  @media (max-width:680px){.sw-groups{grid-template-columns:1fr;}}
+  .sw-group-label{
+    font-family:'IBM Plex Mono', monospace;
+    font-size:11px;
+    letter-spacing:.08em;
+    text-transform:uppercase;
+    color:var(--text-faint);
+    margin-bottom:10px;
+  }
+  .chip-list{display:flex;flex-direction:column;gap:6px;}
+  .chip{
+    display:flex;align-items:center;gap:10px;
+    padding:9px 12px;
+    background:var(--bg-chip);
+    border:1px solid var(--line);
+    border-radius:8px;
+    cursor:pointer;
+    transition:.15s border-color,.15s background;
+    user-select:none;
+  }
+  .chip:hover{border-color:var(--line-soft);background:#0E1826;}
+  .chip input{position:absolute;opacity:0;width:0;height:0;}
+  .chip .dot{width:10px;height:10px;border-radius:50%;flex-shrink:0;box-shadow:0 0 0 3px transparent;transition:.15s box-shadow;}
+  .chip .name{font-size:13.5px;color:var(--text-dim);transition:.15s color;flex:1;}
+  .chip .fmts{font-family:'IBM Plex Mono', monospace;font-size:10.5px;color:var(--text-faint);}
+  .chip.checked{border-color:var(--accent-2);background:#0E202280;}
+  .chip.checked .name{color:var(--text);font-weight:500;}
+  .chip.checked .dot{box-shadow:0 0 0 3px color-mix(in srgb, var(--accent-2) 25%, transparent);}
+  .chip:focus-within{outline:2px solid var(--accent-2);outline-offset:2px;}
+
+  /* ---------- Format selectors ---------- */
+  .fmt-row{display:flex;align-items:flex-end;gap:14px;margin-top:20px;flex-wrap:wrap;}
+  .fmt-field{flex:1;min-width:180px;display:flex;flex-direction:column;gap:6px;}
+  .fmt-field label{font-family:'IBM Plex Mono', monospace;font-size:11px;letter-spacing:.08em;text-transform:uppercase;color:var(--text-faint);}
+  select{
+    appearance:none;
+    background:var(--bg-chip) url('data:image/svg+xml;utf8,<svg xmlns="http://www.w3.org/2000/svg" width="10" height="6"><path d="M0 0l5 6 5-6z" fill="%238FA0B8"/></svg>') no-repeat right 14px center;
+    color:var(--text);
+    border:1px solid var(--line);
+    border-radius:8px;
+    padding:11px 34px 11px 14px;
+    font-family:'IBM Plex Mono', monospace;
+    font-size:14px;
+    width:100%;
+    cursor:pointer;
+  }
+  select:focus{outline:2px solid var(--accent-2);outline-offset:2px;}
+  .swap-btn{
+    width:38px;height:38px;border-radius:50%;
+    background:var(--bg-chip);border:1px solid var(--line);
+    color:var(--text-dim);cursor:pointer;flex-shrink:0;
+    display:flex;align-items:center;justify-content:center;
+    transition:.15s transform, .15s border-color;
+    margin-bottom:1px;
+  }
+  .swap-btn:hover{border-color:var(--accent-2);color:var(--accent-2);transform:rotate(180deg);}
+  .swap-btn:focus-visible{outline:2px solid var(--accent-2);outline-offset:2px;}
+
+  .go-row{display:flex;align-items:center;gap:14px;margin-top:22px;flex-wrap:wrap;}
+  .go-btn{
+    font-family:'Space Grotesk', sans-serif;
+    font-weight:600;
+    font-size:14.5px;
+    background:var(--accent);
+    color:#1B1200;
+    border:none;
+    border-radius:8px;
+    padding:13px 22px;
+    cursor:pointer;
+    transition:.15s filter;
+  }
+  .go-btn:hover{filter:brightness(1.08);}
+  .go-btn:focus-visible{outline:2px solid var(--accent-2);outline-offset:3px;}
+  .form-hint{font-size:13px;color:var(--danger);min-height:18px;}
+
+  /* ---------- Result ---------- */
+  .result{display:none;}
+  .result.visible{display:block;}
+  .result-empty{
+    color:var(--text-faint);
+    font-size:14px;
+    border:1px dashed var(--line);
+    border-radius:12px;
+    padding:26px;
+    text-align:center;
+  }
+  .diagram-wrap{
+    overflow-x:auto;
+    padding:22px 8px 6px;
+    margin-bottom:10px;
+  }
+  .diagram-wrap::-webkit-scrollbar{height:6px;}
+  .diagram-wrap::-webkit-scrollbar-thumb{background:var(--line);border-radius:4px;}
+
+  .steps-list{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:0;}
+  .step-item{
+    display:flex;align-items:center;gap:14px;
+    padding:12px 4px;
+    border-top:1px solid var(--line-soft);
+  }
+  .step-item:first-child{border-top:none;}
+  .step-idx{
+    font-family:'IBM Plex Mono', monospace;
+    font-size:11px;color:var(--text-faint);
+    width:20px;flex-shrink:0;
+  }
+  .step-fmts{font-family:'IBM Plex Mono', monospace;font-size:13.5px;color:var(--text);white-space:nowrap;}
+  .step-fmts .arrow{color:var(--text-faint);margin:0 6px;}
+  .step-vias{display:flex;gap:6px;flex-wrap:wrap;}
+  .via-pill{
+    font-family:'IBM Plex Mono', monospace;
+    font-size:11px;
+    padding:4px 9px;
+    border-radius:100px;
+    color:#0A0F1A;
+    font-weight:600;
+  }
+
+  .banner{
+    border-radius:10px;
+    padding:16px 18px;
+    font-size:13.5px;
+    line-height:1.55;
+    margin-bottom:18px;
+  }
+  .banner.warn{background:#1C1206;border:1px solid #3A2A0E;color:#E9C98A;}
+  .banner.fail{background:#1C0E0E;border:1px solid #3A1414;color:#E9AFAF;}
+  .banner strong{color:var(--text);}
+
+  footer{margin-top:36px;font-size:12px;color:var(--text-faint);}
+
+  @media (prefers-reduced-motion: reduce){
+    .train{animation:none !important;}
+  }
+</style>
+</head>
+<body>
+<div class="page">
+
+  <div class="hero">
+    <div class="hero-top">
+      <div class="logomark">
+        <svg width="34" height="20" viewBox="0 0 34 20" fill="none">
+          <line x1="3" y1="17" x2="17" y2="3" stroke="#F2B441" stroke-width="2" stroke-linecap="round"/>
+          <line x1="17" y1="3" x2="31" y2="17" stroke="#4FD1C5" stroke-width="2" stroke-linecap="round"/>
+          <circle cx="3" cy="17" r="3" fill="#0A0F1A" stroke="#F2B441" stroke-width="2"/>
+          <circle cx="17" cy="3" r="3" fill="#0A0F1A" stroke="#E7ECF3" stroke-width="2"/>
+          <circle cx="31" cy="17" r="3" fill="#0A0F1A" stroke="#4FD1C5" stroke-width="2"/>
+        </svg>
+        <span class="eyebrow" data-i18n="eyebrow">2D / 3D FORMAT ROUTING</span>
+      </div>
+      <div class="lang-switch">
+        <label for="langSel" class="visually-hidden" data-i18n="lang_label">Language</label>
+        <select id="langSel"></select>
+      </div>
+    </div>
+    <h1 data-i18n-html="h1_html">Find the <span>conversion path</span> with your software</h1>
+  </div>
+
+  <!-- STEP 1 : formats -->
+  <div class="panel">
+    <div class="panel-head">
+      <div class="panel-title">
+        <span class="step-num">1</span>
+        <h2 data-i18n="step2_title">Starting and target format</h2>
+      </div>
+    </div>
+    <div class="fmt-row">
+      <div class="fmt-field">
+        <label for="src" data-i18n="label_start">Start</label>
+        <select id="src"></select>
+      </div>
+      <button class="swap-btn" id="swap">⇄</button>
+      <div class="fmt-field">
+        <label for="dst" data-i18n="label_target">Target</label>
+        <select id="dst"></select>
+      </div>
+    </div>
+    <div class="go-row">
+      <button class="go-btn" id="go" data-i18n="go_btn">Find path</button>
+      <span class="form-hint" id="hint"></span>
+    </div>
+  </div>
+
+  <!-- STEP 2 : software -->
+  <div class="panel">
+    <div class="panel-head">
+      <div class="panel-title">
+        <span class="step-num">2</span>
+        <h2 data-i18n="step1_title">Your available software</h2>
+      </div>
+      <div class="presets" id="presets"></div>
+    </div>
+    <div class="sw-groups">
+      <div>
+        <div class="sw-group-label" data-i18n="group_3d">3D &amp; CAD</div>
+        <div class="chip-list" id="group-3d"></div>
+      </div>
+      <div>
+        <div class="sw-group-label" data-i18n="group_2d">2D · Image · Vector</div>
+        <div class="chip-list" id="group-2d"></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- RESULT -->
+  <div class="panel result" id="result">
+    <div class="panel-head">
+      <div class="panel-title">
+        <span class="step-num">3</span>
+        <h2 data-i18n="step3_title">Route</h2>
+      </div>
+    </div>
+    <div id="result-body"></div>
+  </div>
+
+  <div class="result-empty" id="placeholder" data-i18n="placeholder">Select your software and two formats, then click “Find path”.</div>
+
+  <footer data-i18n-html="footer">The arrows on each tool show what it can <strong>open</strong> (↓) and what it can <strong>save as</strong> (↑) — hover a checkbox for details.</footer>
+</div>
+
+<script>
+/* ============ DATA ============ */
+/* import  = formats the software can OPEN / read
+   export  = formats the software can SAVE AS / write
+   These are frequently NOT the same list — e.g. Photoshop opens AI and EPS
+   but cannot save back to either; SketchUp imports FBX/DWG but only Pro
+   exports FBX; Inkscape opens AI but cannot export to it. */
+const SOFTWARE = [
+
+ {id:'3dsmax', name:'Autodesk 3ds Max', cat:'3d', hue:190,
+    import:['MAX','CHR','FBX','3DS','PRJ','ABC','AI','CGR','DAE','DEM','DDF','XML','DWG','DXF','FLT','HTR','IGES','IGS','IPT','IAM','JT','MODEL','SESSION','EXP','DLV','DLV3','DLV4','OBJ','NEU','PRT','G','ASM','RVT','SAT','SHP','SKP','SLDPRT','SLDASM','STL','STP','STEP','SVG','TRC','USDA','USD','USDC','WIRE','WRL','WRZ'],
+    export:['MAX','CHR','FBX','3DS','ABC','AI','ASE','ASS','DAE','DWF','DWG','DXF','FLT','GLB','GLTF','HTR','IGES','IGS','OBJ','PXPROJ','SAT','STL','SVF','SVG','USD','USDA','USDC','USDZ','WRL']},
+ {id:'autocad', name:'AutoCAD', cat:'3d', hue:340,
+    import:['DWG','DXF','DWS','DWT','3DS','SAT','MODEL','SESSION','EXP','DLV3','CATPART','CATPRODUCT','IGS','IGES','IPT','IAM','JT','WMF','DGN','PRT','X_B','X_T','PDF','ASM','G','NEU','3DM','SLDPRT','SLDASM','STEP','STP'],
+    export:['DWG','STL','DWF','DWFX','PDF','DGN','WMF','SAT','STL','EPS','DXX','BMP','IGES','IGS']},
+  {id:'blender', name:'Blender', cat:'3d', hue:20,
+    import:['OBJ','FBX','STL','DAE','3DS','GLTF','PLY','ABC','USD','BLEND','SVG'],
+    export:['OBJ','FBX','STL','DAE','3DS','GLTF','PLY','ABC','USD','BLEND','SVG','PDF','DXF','FTL']},
+{id:'cinema4d', name:'Cinema 4D', cat:'3d', hue:325,
+    import:['C4D','OBJ','FBX','DAE','3DS','STL','ABC'],
+    export:['C4D','OBJ','FBX','DAE','3DS','STL','ABC']},
+ {id:'freecad', name:'FreeCAD', cat:'3d', hue:205,
+    import:['FCSTD','STEP','IGES','STL','OBJ','DXF'],
+    export:['FCSTD','STEP','IGES','STL','OBJ','DXF']},
+  {id:'maya', name:'Autodesk Maya', cat:'3d', hue:190,
+    import:['MA','MB','OBJ','FBX','DAE','ABC'],
+    export:['MA','MB','OBJ','FBX','DAE','ABC']},
+ {id:'meshlab', name:'MeshLab', cat:'3d', fixed:'hsl(210,10%,66%)',
+    import:['OBJ','STL','PLY','3DS','DAE'],
+    export:['OBJ','STL','PLY','DAE']},
+ {id:'Navisworks', name:'Autodesk Navisworks', cat:'3d', hue:225,
+    import:['NWD','NWF','NWC','CGR','STP','STEP','DGN','PRP','PRW','DWF','DWG','DXF','FBX','IFC','IGES' ,'IGS','IPT','IAM','IPJ','JT','PTX','PTS','PRT','OBJ','X_T','X_B','PDF','ASM','RCS','RCP','RVT','RFA','RTE','3DM','RVM','SAT','SKP','SLDPRT','SLDASM','STP','STEP','STL','WRL','VUE'],
+    export:['NWF','NWD','FBX','KML','DWF']},
+ {id:'Revit', name:'Autodesk Revit', cat:'3d', hue:235,
+    import:['RVT','RFA','RTE','DWG','DXF','AXM','SAT','DGN','OBJ','3DM','SKP','STL','STEP','STP'],
+    export:['RVT','IFC','PDF','DWF','DWFX','DWG','DXF','DGN','SAT']},
+{id:'Revit Family', name:'Autodesk Revit Family', cat:'3d', hue:235,
+    import:['RFA','DWG','DXF','AXM','SAT','DGN','OBJ','3DM','SKP','STL','STEP','STP'],
+    export:['RFA','PDF','DWF','DWFX','DWG','DXF']},
+ {id:'rhino', name:'Rhino 3D', cat:'3d', hue:355,
+    import:['3DM','STEP','IGES','DWG','DXF','OBJ','STL','DAE','SKP'],
+    export:['3DM','STEP','IGES','DWG','DXF','OBJ','STL','DAE','FBX']},
+ {id:'sketchup', name:'SketchUp', cat:'3d', hue:205,
+    import:['SKP','DWG','DXF','3DS','DAE','STL','BMP','JPG','PNG','TGA','TIFF','DEM','DDF','TGA','TRB','USDZ','GLB','KMZ','IFC','SKM','SKE','PSD','RVT'],
+    export:['SKP','DXF','3DS','DAE','OBJ','FBX','STL','IFC','KMZ','TRB','WRL','XSI','GLB','USDZ']}, 
+{id:'SolidWorks', name:'SolidWorks', cat:'3d', hue:360,
+    import:['SKP','DWG','DXF','3DS','DAE','OBJ','STL','SLDPRT','SLDASM','SLDDRW','3MF','SAT','AI','STL','PSD','IPT','IAM','CKD','CGR','CATPART','CATPRODUCT','IFC','IGES','IGS','JT','LFP','SLDLFP','PLY','PLY2','OFF','X_T','X_B','PRT','XPR','ASM','3DM','PAR','PSM','STEP','STP','PRTDOT','ASMDOT','DRWDOT','VDA','WRL'],
+    export:['DWG','DXF','3DS','DAE','OBJ','FBX','STL','SLDPRT','SLDASM','SLDDRW','3MF','SAT','STL','3DXML','AMF','AI','PSD','PDF','ASMDOT','CGR','EASM','HCG','HSF','IFC','IGS','IGES','JPG','XAML','X_T','X_B','PLY','PNG','ASM','SMG','STP','STEP','TIF','WRL']},
+{id:'zbrush', name:'ZBrush', cat:'3d', hue:280,
+    import:['ZTL','OBJ','FBX','DAE','STL'],
+    export:['ZTL','OBJ','FBX','DAE','STL']},
+
+
+
+
+
+ {id:'Adobe illustrator', name:'Adobe Illustrator', cat:'2d', hue:38,
+    import:['AI','SVG','PDF','EPS','PNG','JPG','PSD'],
+    export:['AI','SVG','PDF','EPS','PNG','JPG']},
+  {id:'coreldraw', name:'CorelDRAW', cat:'2d', hue:300,
+    import:['CDR','AI','SVG','EPS','PDF','PNG'],
+    export:['CDR','AI','SVG','EPS','PDF','PNG']},
+ {id:'gimp', name:'GIMP', cat:'2d', fixed:'hsl(210,22%,56%)',
+    import:['XCF','PNG','JPG','TIFF','PDF','PSD'],
+    export:['XCF','PNG','JPG','TIFF','PDF','PSD']},
+  {id:'inkscape', name:'Inkscape', cat:'2d', hue:96,
+    import:['SVG','AI','PDF','EPS','PNG','DXF','PSD'],
+    export:['SVG','PDF','EPS','PNG','DXF']}, 
+{id:'Paint.NET', name:'Paint.NET', cat:'2d', hue:190,
+    import:['PDN','PNG','JPG','JFIF','EXIF','JXL','AVIF','HEIC','HEIF','HIF','WEBP','DDS','AVIF','TIF','TIFF','GIF','BMP','DIB','RLE','TGA','JXR','WDP','WMP'],
+    export:['PDN','PNG','JPG','JFIF','EXIF','JXL','AVIF','HEIC','HEIF','HIF','WEBP','DDS','AVIF','TIF','TIFF','GIF','BMP','DIB','RLE','TGA','JXR','WDP','WMP']},
+{id:'photoshop', name:'Adobe Photoshop', cat:'2d', hue:222,
+    import:['PSD','JPG','PNG','TIFF','PDF','EPS','AI'],
+    export:['PSD','JPG','PNG','TIFF','PDF']},
+ 
+
+];
+
+const FORMAT_CAT = {}; // code -> '3d' | '2d'
+SOFTWARE.forEach(s=>{
+  s.color = s.fixed || `hsl(${s.hue},68%,60%)`;
+  const all = new Set([...s.import, ...s.export]);
+  all.forEach(f=>{ if(!FORMAT_CAT[f]) FORMAT_CAT[f]=s.cat; });
+});
+const ALL_FORMATS = Object.keys(FORMAT_CAT).sort();
+
+/* ============ I18N ============ */
+const LANGS = [
+  {code:'en', label:'English'},
+  {code:'fr', label:'Français'},
+  {code:'es', label:'Español'},
+  {code:'de', label:'Deutsch'},
+  {code:'pt', label:'Português'},
+  {code:'it', label:'Italiano'},
+  {code:'ja', label:'日本語'},
+  {code:'zh', label:'中文（简体）'},
+];
+
+const I18N = {
+  en:{
+    page_title:"Conversion Route Finder",
+    eyebrow:"2D / 3D FORMAT ROUTING",
+    h1_html:"Find the <span>conversion path</span> with your software",
+    lede:"Tell us which software you have and the two file formats involved. The tool works out the shortest route, format by format, using only the “lines” you can actually ride.",
+    lang_label:"Language",
+    step1_title:"Your available software",
+    step2_title:"Starting and target format",
+    step3_title:"Route",
+    group_3d:"3D & CAD",
+    group_2d:"2D · Image · Vector",
+    preset_all:"Select all", preset_none:"Deselect all", preset_oss:"Open source only", preset_adobe:"Adobe suite", preset_autodesk:"Autodesk suite",
+    label_start:"Start", label_target:"Target",
+    swap_title:"Swap start and target",
+    go_btn:"Find path",
+    hint_need_software:"Check at least one piece of software.",
+    placeholder:"Select your software and two formats, then click “Find path”.",
+    footer:"The arrows on each tool show what it can <strong>open</strong> (↓) and what it can <strong>save as</strong> (↑) — hover a checkbox for details. These two lists are rarely identical (e.g. Photoshop opens AI and EPS but exports to neither), so the calculated route always respects the direction of each step. These matches are based on each tool's generally documented capabilities — check your exact version for edge cases (plugins, specific export options, etc.).",
+    tooltip_opens:"Opens", tooltip_saves:"Saves as",
+    diagram_aria:"Conversion route",
+    same_format:"Same format. No conversion is needed.",
+    summary_success:"{n} {stepsWord} needed to go from {src} to {dst} with the selected software.",
+    no_path_at_all:"No known route. None of the software in the database connects {src} to {dst}, even combined.",
+    no_path_selected:"No route is possible with the selected software. A route exists in {n} {stepsWord}, but at least one tool is missing for {m} of the steps.",
+    missing_heading:"Missing software, step by step:",
+    missing_hop_needs:"needs one of:",
+  },
+  fr:{
+    page_title:"Traceur d'itinéraires de conversion",
+    eyebrow:"ROUTAGE DE FORMATS 2D / 3D",
+    h1_html:"Trouvez le <span>chemin de conversion</span> avec vos logiciels",
+    lede:"Indiquez les logiciels dont vous disposez et les deux formats de fichier concernés. L'outil calcule l'itinéraire le plus court, format par format, en n'empruntant que les « lignes » que vous pouvez réellement utiliser.",
+    lang_label:"Langue",
+    step1_title:"Vos logiciels disponibles",
+    step2_title:"Format de départ et d'arrivée",
+    step3_title:"Itinéraire",
+    group_3d:"3D & CAO",
+    group_2d:"2D · Image · Vectoriel",
+    preset_all:"Tout sélectionner", preset_none:"Tout désélectionner", preset_oss:"Open source uniquement", preset_adobe:"Suite Adobe", preset_autodesk:"Suite Autodesk",
+    label_start:"Départ", label_target:"Arrivée",
+    swap_title:"Inverser départ / arrivée",
+    go_btn:"Trouver le chemin",
+    hint_need_software:"Cochez au moins un logiciel.",
+    placeholder:"Sélectionnez vos logiciels et deux formats, puis cliquez sur « Trouver le chemin ».",
+    footer:"Les flèches sur chaque logiciel indiquent ce qu'il peut <strong>ouvrir</strong> (↓) et ce dans quoi il peut <strong>enregistrer</strong> (↑) — survolez une case pour le détail. Ces deux listes sont rarement identiques (ex. Photoshop ouvre l'AI et l'EPS mais n'exporte ni l'un ni l'autre), donc le chemin calculé respecte le sens de chaque étape. Ces correspondances reposent sur les capacités généralement documentées de chaque logiciel — vérifiez la version exacte du vôtre pour les cas limites (plugins, options d'export spécifiques, etc.).",
+    tooltip_opens:"Ouvre", tooltip_saves:"Enregistre sous",
+    diagram_aria:"Itinéraire de conversion",
+    same_format:"Formats identiques. Aucune conversion n'est nécessaire.",
+    summary_success:"{n} {stepsWord} pour aller de {src} à {dst} avec les logiciels sélectionnés.",
+    no_path_at_all:"Aucun chemin connu. Aucun des logiciels de la base ne relie {src} à {dst}, même en les combinant tous.",
+    no_path_selected:"Aucun chemin possible avec les logiciels sélectionnés. Un itinéraire existe en {n} {stepsWord}, mais il manque au moins un logiciel pour {m} des étapes.",
+    missing_heading:"Logiciels manquants, étape par étape :",
+    missing_hop_needs:"besoin de l'un de :",
+  },
+  es:{
+    page_title:"Buscador de rutas de conversión",
+    eyebrow:"ENRUTAMIENTO DE FORMATOS 2D / 3D",
+    h1_html:"Encuentra la <span>ruta de conversión</span> con tu software",
+    lede:"Indica qué programas tienes y los dos formatos de archivo implicados. La herramienta calcula la ruta más corta, formato a formato, usando solo las «líneas» que realmente puedes usar.",
+    lang_label:"Idioma",
+    step1_title:"Tu software disponible",
+    step2_title:"Formato de origen y destino",
+    step3_title:"Ruta",
+    group_3d:"3D y CAD",
+    group_2d:"2D · Imagen · Vectorial",
+    preset_all:"Seleccionar todo", preset_none:"Deseleccionar todo", preset_oss:"Solo código abierto", preset_adobe:"Suite Adobe", preset_autodesk:"Suite Autodesk",
+    label_start:"Origen", label_target:"Destino",
+    swap_title:"Intercambiar origen y destino",
+    go_btn:"Buscar ruta",
+    hint_need_software:"Marca al menos un programa.",
+    placeholder:"Selecciona tu software y dos formatos, luego haz clic en «Buscar ruta».",
+    footer:"Las flechas de cada programa indican lo que puede <strong>abrir</strong> (↓) y en qué puede <strong>guardar</strong> (↑); pasa el cursor sobre una casilla para ver el detalle. Ambas listas rara vez coinciden (p. ej. Photoshop abre AI y EPS pero no exporta a ninguno de los dos), así que la ruta calculada respeta siempre el sentido de cada paso. Estas correspondencias se basan en las capacidades generalmente documentadas de cada programa: comprueba tu versión exacta para casos límite (plugins, opciones de exportación específicas, etc.).",
+    tooltip_opens:"Abre", tooltip_saves:"Guarda como",
+    diagram_aria:"Ruta de conversión",
+    same_format:"Mismo formato. No se necesita conversión.",
+    summary_success:"{n} {stepsWord} para pasar de {src} a {dst} con el software seleccionado.",
+    no_path_at_all:"No hay ninguna ruta conocida. Ningún programa de la base de datos conecta {src} con {dst}, ni siquiera combinándolos todos.",
+    no_path_selected:"No hay ninguna ruta posible con el software seleccionado. Existe una ruta en {n} {stepsWord}, pero falta al menos un programa en {m} de los pasos.",
+    missing_heading:"Software que falta, paso a paso:",
+    missing_hop_needs:"necesita uno de:",
+  },
+  de:{
+    page_title:"Konvertierungsrouten-Finder",
+    eyebrow:"ROUTING VON 2D-/3D-FORMATEN",
+    h1_html:"Finde den <span>Konvertierungsweg</span> mit deiner Software",
+    lede:"Gib an, welche Software du hast und welche zwei Dateiformate betroffen sind. Das Tool berechnet die kürzeste Route, Format für Format, nur über die „Linien“, die du tatsächlich nutzen kannst.",
+    lang_label:"Sprache",
+    step1_title:"Deine verfügbare Software",
+    step2_title:"Start- und Zielformat",
+    step3_title:"Route",
+    group_3d:"3D & CAD",
+    group_2d:"2D · Bild · Vektor",
+    preset_all:"Alle auswählen", preset_none:"Alle abwählen", preset_oss:"Nur Open Source", preset_adobe:"Adobe-Suite", preset_autodesk:"Autodesk-Suite",
+    label_start:"Start", label_target:"Ziel",
+    swap_title:"Start und Ziel tauschen",
+    go_btn:"Weg finden",
+    hint_need_software:"Wähle mindestens eine Software aus.",
+    placeholder:"Wähle deine Software und zwei Formate aus und klicke dann auf „Weg finden“.",
+    footer:"Die Pfeile bei jeder Software zeigen, was sie <strong>öffnen</strong> (↓) und <strong>speichern</strong> (↑) kann — fahre über ein Kästchen für Details. Diese beiden Listen sind selten identisch (Photoshop öffnet z. B. AI und EPS, exportiert aber in keines von beiden), daher berücksichtigt die berechnete Route immer die Richtung jedes Schritts. Diese Zuordnungen basieren auf den allgemein dokumentierten Fähigkeiten der jeweiligen Software — prüfe bei Grenzfällen (Plugins, spezielle Exportoptionen usw.) deine genaue Version.",
+    tooltip_opens:"Öffnet", tooltip_saves:"Speichert als",
+    diagram_aria:"Konvertierungsroute",
+    same_format:"Gleiches Format. Keine Konvertierung nötig.",
+    summary_success:"{n} {stepsWord} nötig, um von {src} zu {dst} zu gelangen — mit der ausgewählten Software.",
+    no_path_at_all:"Keine bekannte Route. Keine Software in der Datenbank verbindet {src} mit {dst}, auch nicht in Kombination.",
+    no_path_selected:"Mit der ausgewählten Software ist keine Route möglich. Eine Route existiert in {n} {stepsWord}, aber für {m} der Schritte fehlt mindestens ein Tool.",
+    missing_heading:"Fehlende Software, Schritt für Schritt:",
+    missing_hop_needs:"benötigt eines von:",
+  },
+  pt:{
+    page_title:"Localizador de rotas de conversão",
+    eyebrow:"ROTEAMENTO DE FORMATOS 2D / 3D",
+    h1_html:"Encontre o <span>caminho de conversão</span> com seu software",
+    lede:"Informe quais programas você tem e os dois formatos de arquivo envolvidos. A ferramenta calcula a rota mais curta, formato a formato, usando apenas as “linhas” que você realmente pode usar.",
+    lang_label:"Idioma",
+    step1_title:"Seu software disponível",
+    step2_title:"Formato de origem e destino",
+    step3_title:"Rota",
+    group_3d:"3D e CAD",
+    group_2d:"2D · Imagem · Vetorial",
+    preset_all:"Selecionar tudo", preset_none:"Desmarcar tudo", preset_oss:"Somente código aberto", preset_adobe:"Suíte Adobe", preset_autodesk:"Suíte Autodesk",
+    label_start:"Origem", label_target:"Destino",
+    swap_title:"Trocar origem e destino",
+    go_btn:"Encontrar rota",
+    hint_need_software:"Marque pelo menos um software.",
+    placeholder:"Selecione seu software e dois formatos e clique em «Encontrar rota».",
+    footer:"As setas em cada software mostram o que ele pode <strong>abrir</strong> (↓) e em que pode <strong>salvar</strong> (↑) — passe o mouse sobre uma caixa para ver os detalhes. Essas duas listas raramente são idênticas (o Photoshop abre AI e EPS, mas não exporta para nenhum dos dois), então a rota calculada sempre respeita o sentido de cada etapa. Essas correspondências baseiam-se nas capacidades geralmente documentadas de cada software — verifique sua versão exata para casos específicos (plugins, opções de exportação, etc.).",
+    tooltip_opens:"Abre", tooltip_saves:"Salva como",
+    diagram_aria:"Rota de conversão",
+    same_format:"Mesmo formato. Nenhuma conversão é necessária.",
+    summary_success:"{n} {stepsWord} para ir de {src} a {dst} com o software selecionado.",
+    no_path_at_all:"Nenhuma rota conhecida. Nenhum software da base conecta {src} a {dst}, mesmo combinando todos.",
+    no_path_selected:"Nenhuma rota é possível com o software selecionado. Existe uma rota em {n} {stepsWord}, mas falta pelo menos um programa em {m} das etapas.",
+    missing_heading:"Software em falta, etapa por etapa:",
+    missing_hop_needs:"precisa de um destes:",
+  },
+  it:{
+    page_title:"Cercatore di percorsi di conversione",
+    eyebrow:"INSTRADAMENTO DI FORMATI 2D / 3D",
+    h1_html:"Trova il <span>percorso di conversione</span> con il tuo software",
+    lede:"Indica quali programmi possiedi e i due formati di file coinvolti. Lo strumento calcola il percorso più breve, formato per formato, usando solo le «linee» che puoi davvero percorrere.",
+    lang_label:"Lingua",
+    step1_title:"Il tuo software disponibile",
+    step2_title:"Formato di partenza e di arrivo",
+    step3_title:"Percorso",
+    group_3d:"3D e CAD",
+    group_2d:"2D · Immagine · Vettoriale",
+    preset_all:"Seleziona tutto", preset_none:"Deseleziona tutto", preset_oss:"Solo open source", preset_adobe:"Suite Adobe", preset_autodesk:"Suite Autodesk",
+    label_start:"Partenza", label_target:"Arrivo",
+    swap_title:"Scambia partenza e arrivo",
+    go_btn:"Trova percorso",
+    hint_need_software:"Seleziona almeno un software.",
+    placeholder:"Seleziona il tuo software e due formati, poi clicca su «Trova percorso».",
+    footer:"Le frecce su ogni software indicano cosa può <strong>aprire</strong> (↓) e in cosa può <strong>salvare</strong> (↑) — passa il mouse su una casella per i dettagli. Le due liste raramente coincidono (Photoshop apre AI ed EPS ma non esporta in nessuno dei due), quindi il percorso calcolato rispetta sempre il verso di ogni passaggio. Queste corrispondenze si basano sulle capacità generalmente documentate di ciascun software: verifica la tua versione esatta per i casi limite (plugin, opzioni di esportazione specifiche, ecc.).",
+    tooltip_opens:"Apre", tooltip_saves:"Salva come",
+    diagram_aria:"Percorso di conversione",
+    same_format:"Stesso formato. Nessuna conversione necessaria.",
+    summary_success:"{n} {stepsWord} necessari per passare da {src} a {dst} con il software selezionato.",
+    no_path_at_all:"Nessun percorso noto. Nessun software nel database collega {src} a {dst}, nemmeno combinandoli tutti.",
+    no_path_selected:"Nessun percorso possibile con il software selezionato. Esiste un percorso in {n} {stepsWord}, ma manca almeno uno strumento per {m} dei passaggi.",
+    missing_heading:"Software mancante, passaggio per passaggio:",
+    missing_hop_needs:"serve uno tra:",
+  },
+  ja:{
+    page_title:"変換ルート検索ツール",
+    eyebrow:"2D / 3D フォーマット・ルーティング",
+    h1_html:"お手持ちのソフトで<span>変換ルート</span>を見つける",
+    lede:"お使いのソフトウェアと、変換したい2つのファイル形式を入力してください。実際に使える「路線」だけを使って、フォーマットごとに最短ルートを計算します。",
+    lang_label:"言語",
+    step1_title:"利用可能なソフトウェア",
+    step2_title:"開始フォーマットと目的のフォーマット",
+    step3_title:"ルート",
+    group_3d:"3D・CAD",
+    group_2d:"2D・画像・ベクター",
+    preset_all:"すべて選択", preset_none:"すべて解除", preset_oss:"オープンソースのみ", preset_adobe:"Adobe スイート", preset_autodesk:"Autodesk スイート",
+    label_start:"開始", label_target:"目的",
+    swap_title:"開始と目的を入れ替える",
+    go_btn:"ルートを探す",
+    hint_need_software:"ソフトウェアを1つ以上選択してください。",
+    placeholder:"ソフトウェアと2つのフォーマットを選択し、「ルートを探す」をクリックしてください。",
+    footer:"各ソフトウェアの矢印は、<strong>開く</strong>ことができる形式（↓）と<strong>保存</strong>できる形式（↑）を示しています。詳細はチェックボックスにカーソルを合わせてください。この2つのリストは一致しないことが多く（例：Photoshop は AI と EPS を開けますが、どちらの形式にも書き出せません）、計算されたルートは各ステップの方向を常に考慮します。この対応関係は各ソフトウェアの一般的に公開されている機能に基づいています。プラグインや特定の書き出しオプションなど、細かな点はお使いのバージョンでご確認ください。",
+    tooltip_opens:"開く", tooltip_saves:"保存",
+    diagram_aria:"変換ルート",
+    same_format:"同じフォーマットです。変換は不要です。",
+    summary_success:"選択したソフトウェアで {src} から {dst} へ変換するには {n} {stepsWord}必要です。",
+    no_path_at_all:"既知のルートがありません。データベース内のどのソフトウェアを組み合わせても {src} と {dst} はつながりません。",
+    no_path_selected:"選択したソフトウェアではルートが見つかりません。{n} {stepsWord}のルートは存在しますが、{m} 個のステップで少なくとも1つのツールが不足しています。",
+    missing_heading:"不足しているソフトウェア（ステップごと）：",
+    missing_hop_needs:"次のいずれかが必要です：",
+  },
+  zh:{
+    page_title:"转换路径查找器",
+    eyebrow:"2D / 3D 格式路由",
+    h1_html:"用你的软件找到<span>转换路径</span>",
+    lede:"告诉我们你拥有哪些软件，以及涉及的两种文件格式。工具会逐格式计算出最短路径，只使用你真正能用的“线路”。",
+    lang_label:"语言",
+    step1_title:"你可用的软件",
+    step2_title:"起始与目标格式",
+    step3_title:"路径",
+    group_3d:"3D 与 CAD",
+    group_2d:"2D · 图像 · 矢量",
+    preset_all:"全选", preset_none:"全部取消", preset_oss:"仅开源软件", preset_adobe:"Adobe 套件", preset_autodesk:"Autodesk 套件",
+    label_start:"起始", label_target:"目标",
+    swap_title:"交换起始与目标",
+    go_btn:"查找路径",
+    hint_need_software:"请至少勾选一个软件。",
+    placeholder:"选择你的软件和两种格式，然后点击“查找路径”。",
+    footer:"每个软件旁的箭头表示它可以<strong>打开</strong>（↓）和可以<strong>另存为</strong>（↑）的格式——将鼠标悬停在复选框上查看详情。这两份列表很少完全相同（例如 Photoshop 可以打开 AI 和 EPS，但两者都无法导出），因此计算出的路径始终会遵循每一步的方向。这些对应关系基于各软件通常公开的功能——具体版本的边缘情况（插件、特定导出选项等）请自行核实。",
+    tooltip_opens:"打开", tooltip_saves:"另存为",
+    diagram_aria:"转换路径",
+    same_format:"格式相同，无需转换。",
+    summary_success:"使用所选软件从 {src} 转换到 {dst} 需要 {n} {stepsWord}。",
+    no_path_at_all:"没有已知路径。数据库中即使组合所有软件，也无法将 {src} 连接到 {dst}。",
+    no_path_selected:"所选软件无法实现该路径。存在一条 {n} {stepsWord} 的路径，但其中 {m} 步缺少至少一个工具。",
+    missing_heading:"缺少的软件（按步骤）：",
+    missing_hop_needs:"需要以下任意一个：",
+  },
+};
+
+let currentLang = 'en';
+
+function t(key, vars){
+  let str = (I18N[currentLang] && I18N[currentLang][key]) || I18N.en[key] || '';
+  if(vars) Object.keys(vars).forEach(k=>{ str = str.split('{'+k+'}').join(vars[k]); });
+  return str;
+}
+function stepsWord(n){
+  switch(currentLang){
+    case 'fr': return n>1 ? 'étapes' : 'étape';
+    case 'es': return n===1 ? 'paso' : 'pasos';
+    case 'de': return n===1 ? 'Schritt' : 'Schritte';
+    case 'pt': return n===1 ? 'etapa' : 'etapas';
+    case 'it': return n===1 ? 'passaggio' : 'passaggi';
+    case 'ja': return 'ステップ';
+    case 'zh': return '步';
+    default: return n===1 ? 'step' : 'steps';
+  }
+}
+
+const PRESETS = [
+  {key:'preset_all', ids: SOFTWARE.map(s=>s.id)},
+  {key:'preset_none', ids: []},
+  {key:'preset_oss', ids:['blender','freecad','meshlab','inkscape','gimp','Paint.NET']},
+  {key:'preset_adobe', ids:['photoshop','Adobe illustrator']},
+  {key:'preset_autodesk', ids:['maya','3dsmax','autocad','Navisworks','Revit','Revit Family']},
+];
+
+const selected = new Set();
+
+/* ============ BUILD UI ============ */
+function chipRow(sw){
+  const wrap = document.createElement('label');
+  wrap.className = 'chip';
+  wrap.innerHTML = `
+    <input type="checkbox" value="${sw.id}">
+    <span class="dot" style="background:${sw.color}"></span>
+    <span class="name">${sw.name}</span>
+    <span class="fmts">${sw.import.length}↓ / ${sw.export.length}↑</span>
+  `;
+  const input = wrap.querySelector('input');
+  input.addEventListener('change', ()=>{
+    wrap.classList.toggle('checked', input.checked);
+    if(input.checked) selected.add(sw.id); else selected.delete(sw.id);
+  });
+  wrap._input = input;
+  return wrap;
+}
+
+const group3d = document.getElementById('group-3d');
+const group2d = document.getElementById('group-2d');
+const chipEls = {};
+SOFTWARE.forEach(sw=>{
+  const row = chipRow(sw);
+  chipEls[sw.id] = row;
+  (sw.cat==='3d' ? group3d : group2d).appendChild(row);
+});
+
+function updateChipTooltip(sw){
+  chipEls[sw.id].title = `${t('tooltip_opens')}: ${sw.import.join(', ')}\n${t('tooltip_saves')}: ${sw.export.join(', ')}`;
+}
+
+const presetsWrap = document.getElementById('presets');
+const presetBtnEls = [];
+PRESETS.forEach(p=>{
+  const btn = document.createElement('button');
+  btn.type='button';
+  btn.className='preset-btn';
+  btn.addEventListener('click', ()=>{
+    selected.clear();
+    p.ids.forEach(id=>selected.add(id));
+    SOFTWARE.forEach(sw=>{
+      const on = selected.has(sw.id);
+      chipEls[sw.id]._input.checked = on;
+      chipEls[sw.id].classList.toggle('checked', on);
+    });
+  });
+  presetBtnEls.push({btn, key:p.key});
+  presetsWrap.appendChild(btn);
+});
+
+function fillSelect(sel){
+  const g3 = document.createElement('optgroup');
+  const g2 = document.createElement('optgroup');
+  ALL_FORMATS.forEach(f=>{
+    const opt = document.createElement('option');
+    opt.value=f; opt.textContent=f;
+    (FORMAT_CAT[f]==='3d' ? g3 : g2).appendChild(opt);
+  });
+  sel.appendChild(g3); sel.appendChild(g2);
+  return {g3, g2};
+}
+const srcSel = document.getElementById('src');
+const dstSel = document.getElementById('dst');
+const srcGroups = fillSelect(srcSel);
+const dstGroups = fillSelect(dstSel);
+srcSel.value = 'MAX';
+dstSel.value = 'SKP';
+const optgroupRefs = [srcGroups.g3, dstGroups.g3, srcGroups.g2, dstGroups.g2].map((el,i)=>({el, key: i<2 ? 'group_3d' : 'group_2d'}));
+
+document.getElementById('swap').addEventListener('click', ()=>{
+  const tmp = srcSel.value; srcSel.value = dstSel.value; dstSel.value = tmp;
+});
+
+const swapBtn = document.getElementById('swap');
+
+const langSel = document.getElementById('langSel');
+LANGS.forEach(l=>{
+  const opt = document.createElement('option');
+  opt.value = l.code; opt.textContent = l.label;
+  langSel.appendChild(opt);
+});
+langSel.value = currentLang;
+langSel.addEventListener('change', ()=> setLanguage(langSel.value));
+
+/* ============ PATHFINDING ============ */
+function buildGraph(idSet){
+  // Directed graph: edge A -> B via software S only if S can OPEN A and SAVE AS B.
+  const graph = {};
+  SOFTWARE.filter(s=>idSet.has(s.id)).forEach(s=>{
+    s.import.forEach(a=>{
+      s.export.forEach(b=>{
+        if(a===b) return;
+        (graph[a] = graph[a] || new Set()).add(b);
+      });
+    });
+  });
+  return graph;
+}
+
+function findFormatPath(graph, start, end){
+  if(start===end) return [start];
+  const visited = new Set([start]);
+  const queue = [[start]];
+  while(queue.length){
+    const path = queue.shift();
+    const last = path[path.length-1];
+    const neighbors = graph[last];
+    if(!neighbors) continue;
+    for(const nxt of neighbors){
+      if(visited.has(nxt)) continue;
+      const newPath = [...path, nxt];
+      if(nxt===end) return newPath;
+      visited.add(nxt);
+      queue.push(newPath);
+    }
+  }
+  return null;
+}
+
+function softwareForHop(from, to, idSet){
+  // Only counts if the software can OPEN `from` AND SAVE AS `to`.
+  return SOFTWARE.filter(s=> idSet.has(s.id) && s.import.includes(from) && s.export.includes(to));
+}
+
+/* ============ RENDER ============ */
+const resultBox = document.getElementById('result');
+const resultBody = document.getElementById('result-body');
+const placeholder = document.getElementById('placeholder');
+const hint = document.getElementById('hint');
+
+function showResult(html){
+  resultBody.innerHTML = html;
+  resultBox.classList.add('visible');
+  placeholder.style.display = 'none';
+}
+
+function renderDiagram(pathFormats, hopVias){
+  const spacing = 180;
+  const n = pathFormats.length;
+  const width = Math.max(spacing*(n-1) + 140, 300);
+  const height = 150;
+  const y = 78;
+
+  let svg = `<svg viewBox="0 0 ${width} ${height}" width="${width}" height="${height}" role="img" aria-label="${escapeXml(t('diagram_aria'))}">`;
+
+  // lines
+  for(let i=0;i<n-1;i++){
+    const x1 = 70 + i*spacing, x2 = 70 + (i+1)*spacing;
+    const primary = hopVias[i][0];
+    svg += `<line x1="${x1}" y1="${y}" x2="${x2}" y2="${y}" stroke="${primary.color}" stroke-width="6" stroke-linecap="round"/>`;
+    const mid = (x1+x2)/2;
+    svg += `<text x="${mid}" y="${y-16}" text-anchor="middle" font-family="IBM Plex Mono, monospace" font-size="11" fill="${primary.color}">${escapeXml(primary.name)}${hopVias[i].length>1 ? ' +'+(hopVias[i].length-1) : ''}</text>`;
+    // little train dot, offset animation per segment
+    svg += `<circle class="train" r="4" fill="#E7ECF3"><animateMotion dur="2.4s" begin="${i*0.35}s" repeatCount="indefinite" path="M${x1},${y} L${x2},${y}"/></circle>`;
+  }
+  // stations
+  for(let i=0;i<n;i++){
+    const x = 70 + i*spacing;
+    const isEnd = (i===0 || i===n-1);
+    svg += `<circle cx="${x}" cy="${y}" r="${isEnd?12:9}" fill="#0A0F1A" stroke="${isEnd?'#F2B441':'#E7ECF3'}" stroke-width="3"/>`;
+    svg += `<text x="${x}" y="${y+34}" text-anchor="middle" font-family="IBM Plex Mono, monospace" font-weight="600" font-size="13" fill="#E7ECF3">${escapeXml(pathFormats[i])}</text>`;
+  }
+  svg += `</svg>`;
+  return `<div class="diagram-wrap">${svg}</div>`;
+}
+
+function renderSteps(pathFormats, hopVias){
+  let html = `<ul class="steps-list">`;
+  for(let i=0;i<pathFormats.length-1;i++){
+    const pills = hopVias[i].map(s=>`<span class="via-pill" style="background:${s.color}">${escapeHtml(s.name)}</span>`).join('');
+    html += `
+      <li class="step-item">
+        <span class="step-idx">${String(i+1).padStart(2,'0')}</span>
+        <span class="step-fmts">${pathFormats[i]}<span class="arrow">→</span>${pathFormats[i+1]}</span>
+        <span class="step-vias">${pills}</span>
+      </li>`;
+  }
+  html += `</ul>`;
+  return html;
+}
+
+function escapeHtml(s){ return s.replace(/[&<>"']/g, c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c])); }
+function escapeXml(s){ return escapeHtml(s); }
+
+let lastState = null;
+
+function renderResultFromState(){
+  if(!lastState){ return; }
+  if(lastState.type === 'same'){
+    showResult(`<div class="banner warn"><strong>${escapeHtml(t('same_format'))}</strong></div>`);
+    return;
+  }
+  if(lastState.type === 'success'){
+    const {path, hopVias} = lastState;
+    const n = path.length - 1;
+    const summary = `<div class="banner" style="background:#0E2622;border:1px solid #1B3A34;color:#BFEAE0;">
+        ${escapeHtml(t('summary_success', {n, stepsWord:stepsWord(n), src:path[0], dst:path[path.length-1]}))}
+      </div>`;
+    showResult(summary + renderDiagram(path, hopVias) + renderSteps(path, hopVias));
+    return;
+  }
+  if(lastState.type === 'no_route_at_all'){
+    showResult(`<div class="banner fail"><strong>${escapeHtml(t('no_path_at_all', {src:lastState.src, dst:lastState.dst}))}</strong></div>`);
+    return;
+  }
+  if(lastState.type === 'partial'){
+    const {fullPath, fullHopVias, missing} = lastState;
+    const n = fullPath.length - 1;
+    let html = `<div class="banner fail"><strong>${escapeHtml(t('no_path_selected', {n, stepsWord:stepsWord(n), m:missing.length}))}</strong></div>`;
+    html += `<div class="banner warn"><strong>${escapeHtml(t('missing_heading'))}</strong><br><br>`;
+    html += missing.map(m=>{
+      const opts = m.options.map(s=>`<span class="via-pill" style="background:${s.color}">${escapeHtml(s.name)}</span>`).join(' ');
+      return `${escapeHtml(m.from)}<span class="arrow">→</span>${escapeHtml(m.to)} — ${escapeHtml(t('missing_hop_needs'))} ${opts}`;
+    }).join('<br><br>');
+    html += `</div>`;
+    html += renderDiagram(fullPath, fullHopVias) + renderSteps(fullPath, fullHopVias);
+    showResult(html);
+    return;
+  }
+}
+
+document.getElementById('go').addEventListener('click', ()=>{
+  hint.textContent = '';
+  const src = srcSel.value, dst = dstSel.value;
+
+  if(selected.size === 0){
+    hint.textContent = t('hint_need_software');
+    return;
+  }
+  if(src === dst){
+    lastState = {type:'same'};
+    renderResultFromState();
+    return;
+  }
+
+  const idSet = new Set(selected);
+  const graph = buildGraph(idSet);
+  const path = findFormatPath(graph, src, dst);
+
+  if(path){
+    const hopVias = [];
+    for(let i=0;i<path.length-1;i++){
+      hopVias.push(softwareForHop(path[i], path[i+1], idSet));
+    }
+    lastState = {type:'success', path, hopVias};
+    renderResultFromState();
+    return;
+  }
+
+  // No path with selected software — try full graph to suggest what's missing
+  const fullIdSet = new Set(SOFTWARE.map(s=>s.id));
+  const fullGraph = buildGraph(fullIdSet);
+  const fullPath = findFormatPath(fullGraph, src, dst);
+
+  if(!fullPath){
+    lastState = {type:'no_route_at_all', src, dst};
+    renderResultFromState();
+    return;
+  }
+
+  const missing = [];
+  for(let i=0;i<fullPath.length-1;i++){
+    const options = softwareForHop(fullPath[i], fullPath[i+1], fullIdSet);
+    const alreadyHave = options.some(s=>idSet.has(s.id));
+    if(!alreadyHave){
+      missing.push({from:fullPath[i], to:fullPath[i+1], options});
+    }
+  }
+
+  const fullHopVias = [];
+  for(let i=0;i<fullPath.length-1;i++){
+    fullHopVias.push(softwareForHop(fullPath[i], fullPath[i+1], fullIdSet));
+  }
+
+  lastState = {type:'partial', fullPath, fullHopVias, missing};
+  renderResultFromState();
+});
+
+/* ============ LANGUAGE SWITCHING ============ */
+function applyStaticTranslations(){
+  document.querySelectorAll('[data-i18n]').forEach(el=>{
+    el.textContent = t(el.getAttribute('data-i18n'));
+  });
+  document.querySelectorAll('[data-i18n-html]').forEach(el=>{
+    el.innerHTML = t(el.getAttribute('data-i18n-html'));
+  });
+  document.getElementById('pageTitle').textContent = t('page_title');
+  document.title = t('page_title');
+  swapBtn.title = t('swap_title');
+  swapBtn.setAttribute('aria-label', t('swap_title'));
+  presetBtnEls.forEach(({btn, key})=>{ btn.textContent = t(key); });
+  optgroupRefs.forEach(({el, key})=>{ el.label = t(key); });
+  SOFTWARE.forEach(sw=> updateChipTooltip(sw));
+}
+
+function setLanguage(lang){
+  currentLang = I18N[lang] ? lang : 'en';
+  document.documentElement.lang = currentLang;
+  applyStaticTranslations();
+  hint.textContent = '';
+  if(!lastState){
+    placeholder.style.display = 'block';
+  } else {
+    renderResultFromState();
+  }
+}
+
+setLanguage('en');
+
+</script>
+</body>
+</html>
